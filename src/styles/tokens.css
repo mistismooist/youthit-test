@@ -1,7 +1,7 @@
 /* Design tokens — Figma Variables (see DESIGN.md) */
 @font-face {
   font-family: 'Paperlogy';
-  src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-7Bold.woff2') format('woff2');
+  src: url('../assets/fonts/Paperlogy-7Bold-subset.woff2') format('woff2'); /* 카드 타이틀 글자만 서브셋 */
   font-weight: 700;
   font-display: swap;
 }
