@@ -1,0 +1,58 @@
+/* Design tokens — Figma Variables (see DESIGN.md) */
+@font-face {
+  font-family: 'Paperlogy';
+  src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-7Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+
+:root {
+  /* main */
+  --main-50: #ebf0f9;
+  --main-100: #c4d4f3;
+  --main-200: #98b6f1;
+  --main-500: #0055ff;
+  --main-disabled: #b2ccff;
+  --navy: #0e2758;
+  --card-blue: #d2e1ff;
+  --blue-500: #2b7fff;
+
+  /* gray */
+  --gray-50: #f9fafb;
+  --gray-100: #f3f4f6;
+  --gray-200: #e5e7eb;
+  --gray-300: #d1d5dc;
+  --gray-400: #99a1af;
+  --gray-500: #6a7282;
+  --gray-600: #4a5565;
+  --gray-700: #364153;
+  --gray-800: #1e2939;
+  --gray-900: #111827;
+  --gray-950: #030712;
+  --white: #ffffff;
+  --slate-100: #f1f5f9;
+
+  /* semantic */
+  --bg-normal: #ffffff;
+  --label-strong: #000000;
+  --primary-foreground: #fafafa;
+  --gnb-inactive: #a9b0bc;
+
+  /* radius */
+  --rounded-md: 6px;
+  --rounded-lg: 8px;
+  --rounded-card: 10px;
+  --rounded-full: 9999px;
+
+  /* shadow */
+  --shadow-xs: 0 1px 2px #0000001a;
+  --shadow-card: 0 1px 4px 2px #0000000a;
+
+  /* font */
+  --font-base: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+  --font-logo: 'Poppins', var(--font-base);
+  --font-display: 'Paperlogy', var(--font-base);
+
+  --app-max: 430px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}

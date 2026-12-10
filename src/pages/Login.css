@@ -1,0 +1,20 @@
+.login { min-height: 100dvh; display: flex; flex-direction: column; background: var(--white); }
+.login__hero img { width: 100%; height: auto; aspect-ratio: 375 / 572; }
+.login__bottom { margin-top: auto; padding-bottom: calc(40px + var(--safe-bottom)); }
+.login__terms {
+  margin-top: 16px; display: flex; justify-content: center; gap: 16px;
+  font-size: 12px; font-weight: 500; color: #9ca3af;
+}
+
+.name-sheet { padding: 0 20px 12px; }
+.name-sheet__title { font-size: 18px; font-weight: 500; color: var(--gray-950); }
+.name-sheet__desc { margin-top: 4px; font-size: 13px; color: var(--gray-500); }
+
+/* input_default */
+.input {
+  margin-top: 16px; background: var(--gray-100); border-radius: var(--rounded-md);
+  padding: 8px 12px; display: flex; align-items: center; gap: 12px;
+}
+.input input { flex: 1; min-width: 0; font-size: 16px; font-weight: 500; line-height: 1.5; color: var(--gray-950); }
+.input input::placeholder { color: var(--gray-400); }
+.name-sheet__cta { padding-top: 20px; }

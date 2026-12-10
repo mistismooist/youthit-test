@@ -1,0 +1,5 @@
+.upload { min-height: 100dvh; display: flex; flex-direction: column; background: var(--white); }
+.upload__photo { margin: 24px 20px 0; position: relative; aspect-ratio: 335 / 393; overflow: hidden; }
+.upload__photo > img { width: 100%; height: 100%; object-fit: cover; }
+.upload__row { margin: 16px 20px 0; height: 48px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; font-size: 14px; font-weight: 500; color: #1f2937; }
+.upload__cta { margin-top: auto; padding-bottom: calc(12px + var(--safe-bottom)); }
