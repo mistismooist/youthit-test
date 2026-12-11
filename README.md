@@ -20,3 +20,8 @@ npm run build    # dist/
 ```
 
 `main` 브랜치에 푸시하면 GitHub Actions가 빌드해 Pages로 배포합니다.
+
+## 데이터 (Supabase)
+- 스키마: `supabase/schema.sql` — users, posts, reactions, events 표와 사진 저장소(photos)
+- 테스트 시작 전 초기화: `supabase/reset_test_data.sql` (Storage의 photos 폴더는 대시보드에서 비우기)
+- 이벤트 기록(events): screen_view, signup, album_pick, album_upload, post_created, reaction

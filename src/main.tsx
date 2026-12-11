@@ -2,7 +2,7 @@ import { StrictMode, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import { HashRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import './styles/global.css'
-import { getUser, resetAll } from './store'
+import { getUser, logEvent, resetAll } from './store'
 import Splash from './pages/Splash'
 import Login from './pages/Login'
 import Home from './pages/Home'
@@ -29,6 +29,7 @@ function ScrollTop() {
   const { pathname } = useLocation()
   useEffect(() => {
     window.scrollTo(0, 0)
+    logEvent('screen_view', { path: pathname })
   }, [pathname])
   return null
 }

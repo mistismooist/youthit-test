@@ -1,7 +1,8 @@
 import { useNavigate } from 'react-router-dom'
 import { GNB } from '../components/common'
 import TmiIllust from '../components/TmiIllust'
-import { getPosts } from '../store'
+import { fetchPosts, getUser } from '../store'
+import { useLoad } from '../lib/useLoad'
 import { GIFT_COST, GIFT_NAME, ROUTINE_NAME } from '../config'
 import { buildTiles, pointsFrom } from '../lib/routine'
 import bell from '../assets/home/bell.svg'
@@ -24,7 +25,9 @@ import './Home.css'
 // Figma 3471:54279 (홈)
 export default function Home() {
   const nav = useNavigate()
-  const myPosts = getPosts()
+  const me = getUser()!
+  const { data } = useLoad(() => fetchPosts(me.id), [me.id])
+  const myPosts = data ?? []
   const count = myPosts.length
   const tiles = buildTiles(myPosts)
   const points = pointsFrom(myPosts)

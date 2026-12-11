@@ -2,7 +2,8 @@ import { POINT_PER_POST, ROUTINE_NAME } from '../config'
 import { pointsFrom } from '../lib/routine'
 import { useNavigate } from 'react-router-dom'
 import { GNB } from '../components/common'
-import { getPosts, getUser, mdPrefix, relTime, type Post } from '../store'
+import { fetchPosts, getUser, mdPrefix, relTime, type Post } from '../store'
+import { useLoad } from '../lib/useLoad'
 import search from '../assets/feed/search.svg'
 import listFilter from '../assets/feed/list-filter.svg'
 import checkbox from '../assets/feed/checkbox.svg'
@@ -21,6 +22,7 @@ import './Feed.css'
 
 type CardData = {
   key: string
+  author: string
   avatar: string
   avatarStyle?: React.CSSProperties
   title: string
@@ -38,22 +40,26 @@ type CardData = {
 export default function Feed() {
   const nav = useNavigate()
   const user = getUser()!
-  const mine: CardData[] = getPosts().map((p: Post) => ({
+  const { data, error, reload } = useLoad(() => fetchPosts())
+  const all = data ?? []
+  const myPosts = all.filter((p) => p.userId === user.id)
+  const cards: CardData[] = all.map((p: Post) => ({
     key: p.id,
     avatar: avatarDefault,
     avatarStyle: { width: 33, height: 36, left: -7, top: 1, objectFit: 'fill', transform: 'scaleX(-1)' },
-    title: p.title || `${mdPrefix(p.createdAt)} ${user.name}`,
+    title: p.title || `${mdPrefix(p.createdAt)} ${p.userName}`,
+    author: p.userName,
     time: relTime(p.createdAt),
     text: p.body,
     image: p.image,
-    likes: 0,
+    likes: p.reactions.reduce((a, b) => a + b, 0),
     emojis: p.reactions.slice(0, 4),
     comments: [],
     commentCount: 0,
     onClick: () => nav(`/post/${p.id}`),
   }))
-  const n = getPosts().length
-  const points = pointsFrom(getPosts())
+  const n = myPosts.length
+  const points = pointsFrom(myPosts)
 
   return (
     <div className="feed screen">
@@ -98,9 +104,18 @@ export default function Feed() {
           <span className="summary__total">+{points}N</span>
         </section>
 
-        {mine.length > 0 ? (
+        {data === undefined ? (
+          error ? (
+            <div className="feed__empty">
+              <p className="feed__empty-title">피드를 불러오지 못했어요</p>
+              <button className="btn-sm feed__retry" onClick={reload}>다시 시도</button>
+            </div>
+          ) : (
+            <div className="feed__empty"><p className="feed__empty-desc">불러오는 중…</p></div>
+          )
+        ) : cards.length > 0 ? (
           <div className="feed__list">
-            {mine.map((c) => (
+            {cards.map((c) => (
               <FeedCard key={c.key} c={c} />
             ))}
           </div>

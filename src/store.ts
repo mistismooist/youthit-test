@@ -1,72 +1,147 @@
-// Local-only persistence for the usability test (no server).
-export type User = { name: string; createdAt: number }
+import { supabase } from './lib/supabase'
+
+/* ---------- types ---------- */
+export type User = { id: string; name: string; createdAt: number }
 export type Post = {
   id: string
+  userId: string
+  userName: string
   title: string
   body: string
-  image: string // data URL (already stamped if stamp was on)
+  image: string // public URL
   createdAt: number
   reactions: number[] // 멋져요, 축하해요, 좋아요, 놀라워요, 슬퍼요
+  myReaction: number | null
 }
+export type PhotoSource = 'camera' | 'album'
 
 const USER_KEY = 'youthit.user'
-const POSTS_KEY = 'youthit.posts'
 
+/* ---------- user (이름만, 기기에 id 저장 → 자동 로그인) ---------- */
 export function getUser(): User | null {
   try {
     const raw = localStorage.getItem(USER_KEY)
-    return raw ? (JSON.parse(raw) as User) : null
+    const u = raw ? (JSON.parse(raw) as User) : null
+    return u && u.id ? u : null
   } catch {
     return null
   }
 }
 
-export function saveUser(name: string): User {
-  const user = { name: name.trim(), createdAt: Date.now() }
+export async function createUser(name: string): Promise<User> {
+  const { data, error } = await supabase.from('users').insert({ name: name.trim() }).select('id, name, created_at').single()
+  if (error) throw error
+  const user = { id: data.id, name: data.name, createdAt: Date.parse(data.created_at) }
   localStorage.setItem(USER_KEY, JSON.stringify(user))
   return user
 }
 
-export function getPosts(): Post[] {
-  try {
-    const raw = localStorage.getItem(POSTS_KEY)
-    return raw ? (JSON.parse(raw) as Post[]) : []
-  } catch {
-    return []
-  }
-}
-
-export function getPost(id: string): Post | undefined {
-  return getPosts().find((p) => p.id === id)
-}
-
-export function addPost(p: Omit<Post, 'id' | 'createdAt' | 'reactions'>): Post {
-  const post: Post = { ...p, id: Date.now().toString(36), createdAt: Date.now(), reactions: [0, 0, 0, 0, 0] }
-  const posts = [post, ...getPosts()]
-  try {
-    localStorage.setItem(POSTS_KEY, JSON.stringify(posts))
-  } catch {
-    // storage full: keep only the newest post
-    localStorage.setItem(POSTS_KEY, JSON.stringify([post]))
-  }
-  return post
-}
-
-export function updatePost(post: Post) {
-  const posts = getPosts().map((p) => (p.id === post.id ? post : p))
-  localStorage.setItem(POSTS_KEY, JSON.stringify(posts))
-}
-
 export function resetAll() {
   localStorage.removeItem(USER_KEY)
-  localStorage.removeItem(POSTS_KEY)
+  localStorage.removeItem('youthit.posts')
   sessionStorage.clear()
 }
 
+/* ---------- posts ---------- */
+type PostRow = { id: string; user_id: string; title: string; body: string; image_url: string; created_at: string; users: { name: string } | null }
+const POST_COLS = 'id, user_id, title, body, image_url, created_at, users!posts_user_id_fkey(name)'
+
+async function withReactions(rows: PostRow[]): Promise<Post[]> {
+  const me = getUser()?.id
+  const ids = rows.map((r) => r.id)
+  const reacts: { post_id: string; user_id: string; kind: number }[] = []
+  if (ids.length) {
+    const { data, error } = await supabase.from('reactions').select('post_id, user_id, kind').in('post_id', ids)
+    if (error) throw error
+    reacts.push(...(data ?? []))
+  }
+  return rows.map((r) => {
+    const mine = reacts.filter((x) => x.post_id === r.id)
+    const counts = [0, 0, 0, 0, 0]
+    mine.forEach((x) => counts[x.kind]++)
+    return {
+      id: r.id,
+      userId: r.user_id,
+      userName: r.users?.name ?? '',
+      title: r.title,
+      body: r.body,
+      image: r.image_url,
+      createdAt: Date.parse(r.created_at),
+      reactions: counts,
+      myReaction: mine.find((x) => x.user_id === me)?.kind ?? null,
+    }
+  })
+}
+
+export async function fetchPosts(userId?: string): Promise<Post[]> {
+  let q = supabase.from('posts').select(POST_COLS).order('created_at', { ascending: false }).limit(200)
+  if (userId) q = q.eq('user_id', userId)
+  const { data, error } = await q
+  if (error) throw error
+  return withReactions((data ?? []) as unknown as PostRow[])
+}
+
+export async function fetchPost(id: string): Promise<Post | null> {
+  const { data, error } = await supabase.from('posts').select(POST_COLS).eq('id', id).maybeSingle()
+  if (error) throw error
+  if (!data) return null
+  return (await withReactions([data as unknown as PostRow]))[0]
+}
+
+export async function createPost(p: { title: string; body: string; image: string; source: PhotoSource; takenAt: number | null }): Promise<string> {
+  const user = getUser()
+  if (!user) throw new Error('no user')
+  const id = crypto.randomUUID()
+  const blob = await (await fetch(p.image)).blob()
+  const path = `${user.id}/${id}.jpg`
+  const up = await supabase.storage.from('photos').upload(path, blob, { contentType: 'image/jpeg', upsert: false })
+  if (up.error) throw up.error
+  const image_url = supabase.storage.from('photos').getPublicUrl(path).data.publicUrl
+  const { error } = await supabase.from('posts').insert({
+    id,
+    user_id: user.id,
+    title: p.title,
+    body: p.body,
+    image_url,
+    photo_source: p.source,
+    photo_taken_at: p.takenAt ? new Date(p.takenAt).toISOString() : null,
+  })
+  if (error) throw error
+  return id
+}
+
+export async function setReaction(postId: string, kind: number | null) {
+  const user = getUser()
+  if (!user) return
+  if (kind === null) {
+    const { error } = await supabase.from('reactions').delete().match({ post_id: postId, user_id: user.id })
+    if (error) throw error
+  } else {
+    const { error } = await supabase.from('reactions').upsert({ post_id: postId, user_id: user.id, kind })
+    if (error) throw error
+  }
+}
+
+/* ---------- usability-test event log (fire and forget) ---------- */
+export function logEvent(name: string, props: Record<string, unknown> = {}) {
+  const user = getUser()
+  supabase
+    .from('events')
+    .insert({ user_id: user?.id ?? null, name, props })
+    .then(({ error }) => error && console.warn('event log failed', error.message))
+}
+
 /* ---------- in-progress draft (editor ↔ camera ↔ upload) ---------- */
-export type Draft = { title: string; body: string; image: string | null; methodOpen: boolean }
+export type Draft = {
+  title: string
+  body: string
+  image: string | null
+  methodOpen: boolean
+  source: PhotoSource | null
+  takenAt: number | null
+}
 const DRAFT_KEY = 'youthit.draft'
-export const emptyDraft: Draft = { title: '', body: '', image: null, methodOpen: true }
+export const emptyDraft: Draft = { title: '', body: '', image: null, methodOpen: true, source: null, takenAt: null }
 
 export function getDraft(): Draft {
   try {

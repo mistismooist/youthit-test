@@ -50,7 +50,7 @@ export default function Camera() {
 
   const finish = (image: string) => {
     streamRef.current?.getTracks().forEach((t) => t.stop())
-    saveDraft({ ...getDraft(), image })
+    saveDraft({ ...getDraft(), image, source: 'camera', takenAt: Date.now() })
     nav(-1)
   }
 

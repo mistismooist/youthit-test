@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import hero from '../assets/login/hero.png'
 import { BottomSheet } from '../components/common'
-import { getUser, saveUser } from '../store'
+import { createUser, getUser, logEvent } from '../store'
 import './Login.css'
 
 // Figma 3471:18895 로그인02 — 비어 있던 버튼 자리에 CTA "시작하기"
@@ -10,6 +10,8 @@ export default function Login() {
   const nav = useNavigate()
   const [open, setOpen] = useState(false)
   const [name, setName] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState('')
   const inputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -20,11 +22,19 @@ export default function Login() {
   }, [open])
 
   const valid = name.trim().length > 0
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!valid) return
-    saveUser(name)
-    nav('/home', { replace: true })
+    if (!valid || busy) return
+    setBusy(true)
+    setErr('')
+    try {
+      await createUser(name)
+      logEvent('signup')
+      nav('/home', { replace: true })
+    } catch {
+      setErr('연결이 원활하지 않아요. 잠시 후 다시 시도해주세요.')
+      setBusy(false)
+    }
   }
 
   return (
@@ -59,9 +69,10 @@ export default function Login() {
                 enterKeyHint="done"
               />
             </div>
+            {err && <p className="form-error">{err}</p>}
             <div className="name-sheet__cta">
-              <button className="cta" type="submit" disabled={!valid}>
-                시작하기
+              <button className="cta" type="submit" disabled={!valid || busy}>
+                {busy ? '잠시만요…' : '시작하기'}
               </button>
             </div>
           </form>

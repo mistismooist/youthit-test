@@ -1,8 +1,8 @@
 import { ROUTINE_NAME } from '../config'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { BottomSheet, TopBar } from '../components/common'
-import { addPost, clearDraft, editorDate, getDraft, getUser, mdPrefix, saveDraft, setPicked, type Draft } from '../store'
+import { BottomSheet, Toast, TopBar } from '../components/common'
+import { createPost, logEvent, clearDraft, editorDate, getDraft, getUser, mdPrefix, saveDraft, setPicked, type Draft } from '../store'
 import { fileToDataURL, readTakenAt } from '../lib/photo'
 import checkbox from '../assets/write/checkbox.svg'
 import circleQuestion from '../assets/write/circle-question.svg'
@@ -33,6 +33,8 @@ export default function Write() {
   const nav = useNavigate()
   const user = getUser()!
   const [draft, setDraft] = useState<Draft>(getDraft)
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState('')
   const [sheet, setSheet] = useState(false)
   const [startedAt] = useState(Date.now())
   const fileRef = useRef<HTMLInputElement>(null)
@@ -65,12 +67,21 @@ export default function Write() {
     nav(-1)
   }
 
-  const submit = () => {
-    if (!canSubmit) return
+  const submit = async () => {
+    if (!canSubmit || busy) return
+    setBusy(true)
+    setErr('')
     const title = draft.title.trim() || `${mdPrefix()} ${user.name}`
-    const post = addPost({ title, body: draft.body.trim(), image: draft.image! })
-    clearDraft()
-    nav(`/post/${post.id}?done=1`, { replace: true })
+    try {
+      const id = await createPost({ title, body: draft.body.trim(), image: draft.image!, source: draft.source ?? 'camera', takenAt: draft.takenAt })
+      logEvent('post_created', { post_id: id, source: draft.source, body_length: draft.body.trim().length })
+      clearDraft()
+      nav(`/post/${id}?done=1`, { replace: true })
+    } catch (e) {
+      console.error(e)
+      setErr('업로드에 실패했어요. 다시 시도해주세요.')
+      setBusy(false)
+    }
   }
 
   const pickAlbum = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -79,18 +90,20 @@ export default function Write() {
     if (!file) return
     const [src, time] = await Promise.all([fileToDataURL(file), readTakenAt(file)])
     setPicked({ src, time })
+    logEvent('album_pick', { has_time: time != null })
     setSheet(false)
     nav('/upload')
   }
 
   return (
     <div className="write screen">
+      {err && <Toast key={err}>{err}</Toast>}
       <TopBar
         title="프로그램 인증"
         onBack={back}
         right={
-          <button className="topbar__action" disabled={!canSubmit} onClick={submit}>
-            완료
+          <button className="topbar__action" disabled={!canSubmit || busy} onClick={submit}>
+            {busy ? '올리는 중' : '완료'}
           </button>
         }
       />

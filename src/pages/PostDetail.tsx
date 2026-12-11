@@ -1,8 +1,9 @@
 import { ROUTINE_NAME } from '../config'
 import { useState } from 'react'
+import { useLoad } from '../lib/useLoad'
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Toast } from '../components/common'
-import { detailDate, getPost, getUser, updatePost } from '../store'
+import { detailDate, fetchPost, getUser, logEvent, setReaction } from '../store'
 import chevronLeft from '../assets/write/chevron-left.svg'
 import ellipsis from '../assets/post/ellipsis-vertical.svg'
 import avatarDefault from '../assets/post/avatar-default.svg'
@@ -26,21 +27,31 @@ export default function PostDetail() {
   const [params] = useSearchParams()
   const nav = useNavigate()
   const user = getUser()!
-  const [post, setPost] = useState(() => getPost(id))
-  const [mine, setMine] = useState<number | null>(null)
+  const { data: post, error, setData: setPost } = useLoad(() => fetchPost(id), [id])
+  const [saving, setSaving] = useState(false)
 
-  if (!post) return <Navigate to="/feed" replace />
+  if (post === null || error) return <Navigate to="/feed" replace />
+  if (post === undefined) return <div className="detail screen detail--loading">불러오는 중…</div>
   const [date, time] = detailDate(post.createdAt)
+  const mine = post.myReaction
 
-  const react = (i: number) => {
+  const react = async (i: number) => {
+    if (saving) return
+    const prev = post
     const reactions = [...post.reactions]
     if (mine !== null) reactions[mine] = Math.max(0, reactions[mine] - 1)
     const next = mine === i ? null : i
     if (next !== null) reactions[next] += 1
-    const p = { ...post, reactions }
-    setMine(next)
-    setPost(p)
-    updatePost(p)
+    setPost({ ...post, reactions, myReaction: next })
+    setSaving(true)
+    try {
+      await setReaction(post.id, next)
+      logEvent('reaction', { post_id: post.id, kind: next })
+    } catch {
+      setPost(prev)
+    } finally {
+      setSaving(false)
+    }
   }
 
   return (

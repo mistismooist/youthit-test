@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { Stamp, TopBar } from '../components/common'
 import { composePhoto, loadImage } from '../lib/photo'
-import { getDraft, getPicked, saveDraft } from '../store'
+import { getDraft, getPicked, logEvent, saveDraft } from '../store'
 import './Upload.css'
 
 // Figma 3471:50680 사진 업로드 (앨범에서 선택한 사진 + 타임 스탬프 추가 스위치)
@@ -26,7 +26,8 @@ export default function Upload() {
     if (!img || busy || !hasTime) return
     setBusy(true)
     const out = await composePhoto(img, img.naturalWidth, img.naturalHeight, stampOn ? picked.time : null)
-    saveDraft({ ...getDraft(), image: out })
+    saveDraft({ ...getDraft(), image: out, source: 'album', takenAt: picked.time })
+    logEvent('album_upload', { stamp: stampOn })
     nav(-1)
   }
 
