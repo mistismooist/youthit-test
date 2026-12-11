@@ -28,7 +28,7 @@ export default function PushPrompt() {
         {install ? (
           <>
             <p className="push-sheet__title">홈 화면에 추가하고 알림을 받아보세요</p>
-            <p className="push-sheet__desc">아이폰은 홈 화면에 추가한 앱에서만 인증 알림을 받을 수 있어요.</p>
+            <p className="push-sheet__desc">아이폰은 홈 화면에 추가해야 알림을 받을 수 있어요.</p>
             <ol className="push-sheet__steps">
               <li>
                 사파리 아래의 공유 버튼 <img src={shareIcon} alt="공유" width={16} height={16} />을 눌러요

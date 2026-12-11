@@ -2,7 +2,7 @@ import { StrictMode, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import { HashRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import './styles/global.css'
-import { getUser, logEvent, resetAll } from './store'
+import { getUser, logEvent, resetAll, verifyUser } from './store'
 import { registerSW, syncPush } from './lib/push'
 import Splash from './pages/Splash'
 import Login from './pages/Login'
@@ -36,7 +36,10 @@ function ScrollTop() {
 }
 
 registerSW()
-syncPush()
+verifyUser().then((ok) => {
+  if (ok) syncPush()
+  else if (getUser() === null && !/#\/(login|reset)?$/.test(location.hash) && location.hash !== '') location.hash = '#/login'
+})
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

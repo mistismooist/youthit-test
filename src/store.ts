@@ -44,6 +44,19 @@ export async function createUser(name: string): Promise<User> {
   return user
 }
 
+/** 기기에 저장된 참가자가 서버에 아직 있는지 확인 (테스트 데이터 초기화 후 대비) */
+export async function verifyUser(): Promise<boolean> {
+  const u = getUser()
+  if (!u) return false
+  const { data, error } = await supabase.from('users').select('id').eq('id', u.id).maybeSingle()
+  if (error) return true // 네트워크 오류면 그대로 둠
+  if (!data) {
+    localStorage.removeItem(USER_KEY)
+    return false
+  }
+  return true
+}
+
 export function resetAll() {
   localStorage.removeItem(USER_KEY)
   localStorage.removeItem('youthit.posts')
