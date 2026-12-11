@@ -1,6 +1,7 @@
 import { ROUTINE_NAME } from '../config'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { routineDay } from '../lib/routine'
 import { BottomSheet, Toast, TopBar } from '../components/common'
 import { createPost, logEvent, clearDraft, editorDate, getDraft, getUser, mdPrefix, saveDraft, setPicked, type Draft } from '../store'
 import { fileToDataURL, readTakenAt } from '../lib/photo'
@@ -55,11 +56,13 @@ export default function Write() {
   const lenOk = draft.body.trim().length >= MIN_LEN
   const photoOk = !!draft.image
   const canSubmit = lenOk && photoOk
+  const day = routineDay(Date.now())
+  const defaultTitle = () => `${mdPrefix()} ${user.name}${day ? ` ${day}일차` : ''}`
 
   const onTitleFocus = () => {
     // Figma 주석: 제목 placeholder 활성화 시 날짜 자동 입력 (키패드로 수정 가능)
     // 작성을 시작하면 인증 방법을 접어 입력 공간을 확보 (Figma 54614 상태)
-    update({ title: draft.title || `${mdPrefix()} `, methodOpen: false })
+    update({ title: draft.title || defaultTitle() + ' ', methodOpen: false })
   }
 
   const back = () => {
@@ -71,7 +74,7 @@ export default function Write() {
     if (!canSubmit || busy) return
     setBusy(true)
     setErr('')
-    const title = draft.title.trim() || `${mdPrefix()} ${user.name}`
+    const title = draft.title.trim() || defaultTitle()
     try {
       const id = await createPost({ title, body: draft.body.trim(), image: draft.image!, source: draft.source ?? 'camera', takenAt: draft.takenAt })
       logEvent('post_created', { post_id: id, source: draft.source, body_length: draft.body.trim().length })
@@ -142,18 +145,17 @@ export default function Write() {
           {draft.methodOpen && (
             <ol className="method__body">
               <li>
-                인증 글 제목 예시 : 9/17 [아침] 정은 인증
+                인증 글 제목 예시 : 12/13 현나 1일차
                 <ul>
-                  <li>날짜 / [아침,점심,저녁] / 닉네임</li>
+                  <li>날짜 / 닉네임 / n일차</li>
                 </ul>
               </li>
               <li>
-                9월 한끗루틴은 아침, 점심, 저녁 총 세 번의 루틴을 인증하기 때문에 <b>태그</b>를 꼭 걸어주세요!
+                모든 묵상 인증글에는 <b>타임스탬프(날짜, 시간 포함) 사진이 필수</b>입니다.
               </li>
               <li>
-                모든 루틴 인증글에는 <b>타임스탬프(날짜, 시간 포함) 사진이 필수</b>입니다.
+                묵상은 반드시 <b>밤 11시 30분 전까지</b> 인증해주세요.
               </li>
-              <li>루틴 인증 소감, 이야기도 꼭 남겨주세요!</li>
             </ol>
           )}
         </div>
