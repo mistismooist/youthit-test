@@ -68,7 +68,7 @@ export default function Home() {
         <section className="point-card">
           <span className="point-card__label">이번 루틴에서 모은 나다움</span>
           <span className="point-card__value">+{points}N</span>
-          <button className="point-card__btn">내역</button>
+          <button className="point-card__btn" onClick={() => nav('/routine-points')}>내역</button>
         </section>
 
         <section className="gift-card">

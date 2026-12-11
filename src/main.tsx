@@ -61,6 +61,7 @@ createRoot(document.getElementById('root')!).render(
           <Route path="/post/:id" element={<RequireUser><PostDetail /></RequireUser>} />
           <Route path="/my" element={<RequireUser><My /></RequireUser>} />
           <Route path="/points" element={<RequireUser><Points /></RequireUser>} />
+          <Route path="/routine-points" element={<RequireUser><Points mode="routine" /></RequireUser>} />
           <Route path="/settings" element={<RequireUser><Settings /></RequireUser>} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
