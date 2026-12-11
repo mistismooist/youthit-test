@@ -1,3 +1,5 @@
+import { POINT_PER_POST, ROUTINE_NAME } from '../config'
+import { pointsFrom } from '../lib/routine'
 import { useNavigate } from 'react-router-dom'
 import { GNB } from '../components/common'
 import { getPosts, getUser, mdPrefix, relTime, type Post } from '../store'
@@ -5,9 +7,7 @@ import search from '../assets/feed/search.svg'
 import listFilter from '../assets/feed/list-filter.svg'
 import checkbox from '../assets/feed/checkbox.svg'
 import line841 from '../assets/feed/line841.svg'
-import profile1 from '../assets/feed/profile1.jpg'
 import avatarDefault from '../assets/post/avatar-default.svg'
-import backimage from '../assets/feed/backimage.jpg'
 import sky from '../assets/feed/sky.jpg'
 import sticker from '../assets/feed/sticker01.svg'
 import heart from '../assets/feed/heart.svg'
@@ -18,7 +18,6 @@ import emojiSheet from '../assets/feed/emoji-sheet.png'
 import penLine from '../assets/feed/pen-line.svg'
 import './Feed.css'
 
-const SAMPLE_TEXT = '오늘 하늘은 그림같았어요. 센터 가는 길에 문득 올려다봤는데 수채화처럼 구름이 몽글몽글하더라고요! 그래서 얼른 카메라 들고 찍어버렸네요 ㅎㅎ'
 
 type CardData = {
   key: string
@@ -53,18 +52,8 @@ export default function Feed() {
     commentCount: 0,
     onClick: () => nav(`/post/${p.id}`),
   }))
-  const samples: CardData[] = [
-    {
-      key: 's1', avatar: profile1, title: '12/26 꿈정원', time: '1시간 전', text: SAMPLE_TEXT, image: null, likes: 7, emojis: [3, 2, 1, 1], commentCount: 6,
-      comments: ['저도 꿈드림 센터에서 이번에 인턴 지원해서 면접 앞두고 있어서 반가워요! 어떤 인턴인지 여쭤봐도 될까요?', '하늘이 진짜 예쁘긴 하네요~'],
-    },
-    {
-      key: 's2', avatar: avatarDefault, avatarStyle: { width: 28.45, height: 30.89, left: -4.27, top: 1.28, objectFit: 'fill', transform: 'scaleX(-1)' },
-      title: '12/26 나는애벌레', time: '1시간 전', text: SAMPLE_TEXT, image: null, likes: 7, emojis: [3, 2, 1, 1], commentCount: 6,
-      comments: ['두줄까지 미리보기로 보이게!!! 구름이 뭉게뭉게 있어서 하늘이 이뻐요! 일상 인증 사진 공유합니다 일상 인증 사진 공유합니다', '두줄까지 미리보기로 보이게!!! 구름이 뭉게뭉게 있어서 하늘이 이뻐요! 일상 인증 사진 공유합니다 일상 인증 사진 공유합니다'],
-    },
-  ]
   const n = getPosts().length
+  const points = pointsFrom(getPosts())
 
   return (
     <div className="feed screen">
@@ -88,32 +77,40 @@ export default function Feed() {
         <section className="summary">
           <div className="summary__meta">
             <span className="badge">한끗루틴</span>
-            <span>15일간 일상 인증하기</span>
+            <span>{ROUTINE_NAME}</span>
           </div>
           <div className="summary__row" style={{ top: 49 }}>
             <p>
-              인증 <b>{8 + n}번</b>
+              인증 <b>{n}번</b>
             </p>
             <span className="summary__mult">(x10N)</span>
-            <span className="summary__val">+{80 + n * 10}N</span>
+            <span className="summary__val">+{n * POINT_PER_POST}N</span>
           </div>
           <div className="summary__row" style={{ top: 76 }}>
             <p>
-              댓글 <b>3개</b>
+              댓글 <b>0개</b>
             </p>
             <span className="summary__mult">(x1N)</span>
-            <span className="summary__val">+3N</span>
+            <span className="summary__val">+0N</span>
           </div>
           <img className="summary__line" src={line841} alt="" />
           <span className="summary__total-label">이번 루틴에서 모은 나다움</span>
-          <span className="summary__total">+{83 + n * 10}N</span>
+          <span className="summary__total">+{points}N</span>
         </section>
 
-        <div className="feed__list">
-          {[...mine, ...samples].map((c) => (
-            <FeedCard key={c.key} c={c} />
-          ))}
-        </div>
+        {mine.length > 0 ? (
+          <div className="feed__list">
+            {mine.map((c) => (
+              <FeedCard key={c.key} c={c} />
+            ))}
+          </div>
+        ) : (
+          <div className="feed__empty">
+            <img src={messageMore} alt="" width={32} height={32} />
+            <p className="feed__empty-title">아직 인증글이 없어요</p>
+            <p className="feed__empty-desc">첫 인증을 남겨보세요</p>
+          </div>
+        )}
       </main>
 
       <button className="fab" onClick={() => nav('/write')}>
@@ -155,16 +152,14 @@ function FeedCard({ c }: { c: CardData }) {
         <p className="post__text">{c.text}</p>
         <div className="post__tags">
           <span className="badge">한끗루틴</span>
-          <span className="badge">15일간 일상 인증하기</span>
+          <span className="badge">{ROUTINE_NAME}</span>
         </div>
         <div className="post__imageframe">
           <div className="post__back">
-            <img src={c.image ? img : backimage} alt="" />
-            {!c.image && <img className="post__sky" src={sky} alt="" />}
+            <img src={img} alt="" />
           </div>
           <div className="post__image">
-            <img src={c.image ? img : backimage} alt="" />
-            {!c.image && <img className="post__sky" src={sky} alt="" />}
+            <img src={img} alt="" />
           </div>
           <img className="post__sticker" src={sticker} alt="" width={46} height={20} />
         </div>

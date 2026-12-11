@@ -21,7 +21,7 @@
   position: relative; flex: 1 1 0; min-width: 0; aspect-ratio: 1; border-radius: 8px; overflow: hidden;
   background: var(--gray-200); display: grid; place-items: center;
 }
-.tile__img { position: absolute; object-fit: cover; }
+.tile__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .tile__n { position: relative; font-size: 10.27px; font-weight: 700; color: var(--gray-400); line-height: 1.5; }
 .tile--photo .tile__n { color: var(--white); }
 .tile--today { background: var(--gray-50); border: 0.934px solid var(--main-500); }
@@ -48,11 +48,12 @@
 .gift-card__text b { font-weight: 700; }
 /* 진행 바: 375 기준 206pt, 썸네일 왼쪽까지 늘어남 */
 .gift-card__bar { position: absolute; left: 15px; top: 86px; width: calc(100% - 129px); height: 33px; }
-.gift-card__progress { position: absolute; left: 0; bottom: 0; width: 100%; height: 8px; }
-.gift-card__marker { position: absolute; left: calc(55.34% - 19px); top: 0; }
-.gift-card__line { position: absolute; left: 19px; top: 4px; width: 1px; height: 30px; background: var(--gray-800); }
+.gift-card__progress { position: absolute; left: 0; bottom: 0; width: 100%; height: 8px; border-radius: 2px; background: var(--gray-200); overflow: hidden; }
+.gift-card__progress span { display: block; height: 100%; background: var(--blue-500); }
+.gift-card__marker { position: absolute; top: 0; }
+.gift-card__line { position: absolute; top: 4px; margin-left: -0.5px; width: 1px; height: 30px; background: var(--gray-800); }
 .gift-card__badge {
-  position: relative; display: inline-block; padding: 2px 4px; border-radius: 6px; background: var(--gray-800);
+  position: absolute; top: 0; display: inline-block; padding: 2px 4px; border-radius: 6px; background: var(--gray-800); white-space: nowrap;
   font-size: 12px; font-weight: 500; color: var(--gray-100); line-height: 1.5;
 }
 .gift-card__thumb { position: absolute; right: 15px; top: 34px; width: 85px; height: 85px; border-radius: 4px; overflow: hidden; }

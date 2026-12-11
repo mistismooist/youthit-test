@@ -1,3 +1,4 @@
+import { ROUTINE_NAME } from '../config'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { BottomSheet, TopBar } from '../components/common'
@@ -99,7 +100,7 @@ export default function Write() {
           <div className="category__program">
             <div className="category__name">
               <span className="badge badge--category">한끗루틴</span>
-              <span>일주일 간 하루 회고 기록</span>
+              <span>{ROUTINE_NAME}</span>
             </div>
             <div className="category__date">
               <span>{editorDate(startedAt)}</span>

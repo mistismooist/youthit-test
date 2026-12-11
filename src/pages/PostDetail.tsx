@@ -1,3 +1,4 @@
+import { ROUTINE_NAME } from '../config'
 import { useState } from 'react'
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Toast } from '../components/common'
@@ -80,7 +81,7 @@ export default function PostDetail() {
 
       <div className="detail__tags">
         <span className="badge detail__badge">한끗루틴</span>
-        <span className="badge detail__badge">15일간 일상 인증하기</span>
+        <span className="badge detail__badge">{ROUTINE_NAME}</span>
       </div>
 
       <div className="reactions">

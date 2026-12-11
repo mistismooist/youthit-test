@@ -2,12 +2,10 @@ import { useNavigate } from 'react-router-dom'
 import { GNB } from '../components/common'
 import TmiIllust from '../components/TmiIllust'
 import { getPosts } from '../store'
+import { GIFT_COST, GIFT_NAME, ROUTINE_NAME } from '../config'
+import { buildTiles, pointsFrom } from '../lib/routine'
 import bell from '../assets/home/bell.svg'
 import flame from '../assets/home/flame.svg'
-import day3 from '../assets/home/day3.jpg'
-import day4 from '../assets/home/day4.jpg'
-import day6 from '../assets/home/day6.jpg'
-import progress from '../assets/home/progress.svg'
 import giftBg from '../assets/home/gift-bg.jpg'
 import gift from '../assets/home/gift.png'
 import hankkut from '../assets/home/hankkut.svg'
@@ -23,24 +21,15 @@ import youthVoice from '../assets/home/youthvoice.png'
 import kakaoTfi from '../assets/home/kakao-tfi.svg'
 import './Home.css'
 
-type Tile = { n: number; img?: string; imgStyle?: React.CSSProperties; flame?: boolean; today?: boolean }
-
 // Figma 3471:54279 (홈)
 export default function Home() {
   const nav = useNavigate()
   const myPosts = getPosts()
-  const latest = myPosts[0]
-  const count = 3 + myPosts.length
-
-  const tiles: Tile[] = [
-    { n: 3, img: day3, imgStyle: { width: '102.7%', height: '154.1%', left: 0, bottom: '-25.9%' }, flame: true },
-    { n: 4, img: day4, imgStyle: { width: '156.4%', height: '102.7%', left: 0, top: 0 }, flame: true },
-    { n: 5 },
-    { n: 6, img: day6, imgStyle: { width: '102.7%', height: '154.1%', left: 0, bottom: '-25.9%' } },
-    latest ? { n: 7, img: latest.image, imgStyle: { inset: 0, width: '100%', height: '100%' }, flame: true } : { n: 7, today: true },
-    { n: 8 },
-    { n: 9 },
-  ]
+  const count = myPosts.length
+  const tiles = buildTiles(myPosts)
+  const points = pointsFrom(myPosts)
+  const remain = Math.max(0, GIFT_COST - points)
+  const ratio = Math.min(1, points / GIFT_COST)
 
   return (
     <div className="home screen">
@@ -56,15 +45,15 @@ export default function Home() {
         <section className="routine-card">
           <div className="routine-card__meta">
             <span className="badge badge--outline">한끗루틴</span>
-            <span>15일간 일상 인증하기</span>
+            <span>{ROUTINE_NAME}</span>
           </div>
-          <p className="routine-card__title">{count}번째 인증 완료! 포기하지 말아요</p>
+          <p className="routine-card__title">{count > 0 ? `${count}번째 인증 완료! 포기하지 말아요` : '지금 바로 첫 인증을 시작해보세요'}</p>
           <div className="routine-card__tiles">
             {tiles.map((t) => (
-              <div key={t.n} className={`tile ${t.img ? 'tile--photo' : ''} ${t.today ? 'tile--today' : ''}`}>
-                {t.img && <img className="tile__img" src={t.img} alt="" style={t.imgStyle} />}
+              <div key={t.n} className={`tile ${t.image ? 'tile--photo' : ''} ${t.today && !t.done ? 'tile--today' : ''}`}>
+                {t.image && <img className="tile__img" src={t.image} alt="" />}
                 <span className="tile__n">{t.n}</span>
-                {t.flame && <img className="tile__flame" src={flame} alt="" />}
+                {t.done && <img className="tile__flame" src={flame} alt="" />}
               </div>
             ))}
           </div>
@@ -75,7 +64,7 @@ export default function Home() {
 
         <section className="point-card">
           <span className="point-card__label">이번 루틴에서 모은 나다움</span>
-          <span className="point-card__value">+{83 + myPosts.length * 10}N</span>
+          <span className="point-card__value">+{points}N</span>
           <button className="point-card__btn">내역</button>
         </section>
 
@@ -83,24 +72,32 @@ export default function Home() {
           <p className="gift-card__label">나다움 선물</p>
           <div className="gift-card__text">
             <p>
-              <b>문화상품권 1만원</b>까지
+              <b>{GIFT_NAME}</b>까지
             </p>
-            <p>
-              <b>90N</b> 남았어요
-            </p>
+            {remain > 0 ? (
+              <p>
+                <b>{remain}N</b> 남았어요
+              </p>
+            ) : (
+              <p>
+                <b>교환 가능</b>해요
+              </p>
+            )}
           </div>
           <div className="gift-card__bar">
-            <img className="gift-card__progress" src={progress} alt="" />
-            <div className="gift-card__marker">
-              <span className="gift-card__line" />
-              <span className="gift-card__badge">110N</span>
+            <div className="gift-card__progress">
+              <span style={{ width: `${ratio * 100}%` }} />
             </div>
+            <span className="gift-card__line" style={{ left: `${ratio * 100}%` }} />
+            <span className="gift-card__badge" style={{ left: `clamp(0px, calc(${ratio * 100}% - 19px), calc(100% - 40px))` }}>
+              {points}N
+            </span>
           </div>
           <div className="gift-card__thumb">
             <img className="gift-card__thumb-bg" src={giftBg} alt="" />
             <div className="gift-card__thumb-dim" />
             <img className="gift-card__thumb-gift" src={gift} alt="" />
-            <span className="gift-card__thumb-badge">200N</span>
+            <span className="gift-card__thumb-badge">{GIFT_COST}N</span>
           </div>
         </section>
 
