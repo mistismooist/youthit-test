@@ -84,6 +84,7 @@ export default function PostDetail() {
       </div>
 
       <div className="reactions">
+        <div className="reactions__inner">
         <p className="reactions__title">
           <img src={heart} alt="" width={16} height={16} />
           공감하기
@@ -106,6 +107,7 @@ export default function PostDetail() {
               </span>
             </button>
           ))}
+        </div>
         </div>
       </div>
 

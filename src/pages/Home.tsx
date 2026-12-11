@@ -33,10 +33,10 @@ export default function Home() {
   const count = 3 + myPosts.length
 
   const tiles: Tile[] = [
-    { n: 3, img: day3, imgStyle: { width: 41.09, height: 61.64, left: 0, bottom: -10.37 }, flame: true },
-    { n: 4, img: day4, imgStyle: { width: 62.57, height: 41.09, left: 0, top: 0 }, flame: true },
+    { n: 3, img: day3, imgStyle: { width: '102.7%', height: '154.1%', left: 0, bottom: '-25.9%' }, flame: true },
+    { n: 4, img: day4, imgStyle: { width: '156.4%', height: '102.7%', left: 0, top: 0 }, flame: true },
     { n: 5 },
-    { n: 6, img: day6, imgStyle: { width: 41.09, height: 61.64, left: 0, bottom: -10.37 } },
+    { n: 6, img: day6, imgStyle: { width: '102.7%', height: '154.1%', left: 0, bottom: '-25.9%' } },
     latest ? { n: 7, img: latest.image, imgStyle: { inset: 0, width: '100%', height: '100%' }, flame: true } : { n: 7, today: true },
     { n: 8 },
     { n: 9 },
@@ -89,11 +89,13 @@ export default function Home() {
               <b>90N</b> 남았어요
             </p>
           </div>
-          <div className="gift-card__marker">
-            <span className="gift-card__line" />
-            <span className="gift-card__badge">110N</span>
+          <div className="gift-card__bar">
+            <img className="gift-card__progress" src={progress} alt="" />
+            <div className="gift-card__marker">
+              <span className="gift-card__line" />
+              <span className="gift-card__badge">110N</span>
+            </div>
           </div>
-          <img className="gift-card__progress" src={progress} alt="" width={206} height={8} />
           <div className="gift-card__thumb">
             <img className="gift-card__thumb-bg" src={giftBg} alt="" />
             <div className="gift-card__thumb-dim" />
@@ -111,7 +113,7 @@ export default function Home() {
               마무리해보세요
             </h2>
             <div className="program-banner program-banner--light">
-              <img className="program-banner__illust" src={hankkut} alt="" style={{ left: 206, top: 20, width: 110.04, height: 123.15 }} />
+              <img className="program-banner__illust" src={hankkut} alt="" style={{ right: 18.96, top: 20, width: 110.04, height: 123.15 }} />
               <div className="program-banner__chips">
                 <span className="chip chip--square">매일 참여</span>
                 <span className="chip chip--square">쉬운 루틴</span>
@@ -129,7 +131,7 @@ export default function Home() {
 
           <section className="program">
             <div className="program-banner">
-              <TmiIllust style={{ left: 218, top: 50 }} />
+              <TmiIllust style={{ right: 16, top: 50 }} />
               <div className="program-banner__chips">
                 <span className="chip">나다움 찾기</span>
                 <span className="chip">창작비 지원</span>
@@ -144,7 +146,7 @@ export default function Home() {
 
           <section className="program">
             <div className="program-banner">
-              <img className="program-banner__illust" src={monthly} alt="" style={{ left: 220, top: 44, width: 88, height: 88 }} />
+              <img className="program-banner__illust" src={monthly} alt="" style={{ right: 27, top: 44, width: 88, height: 88 }} />
               <div className="program-banner__chips">
                 <span className="chip">학교밖선배</span>
                 <span className="chip">오프라인모임</span>

@@ -148,14 +148,14 @@ export default function Write() {
       <div className="conditions">
         <p className="conditions__label">인증 조건</p>
         <div className="conditions__row">
-          <div className={`cond ${lenOk ? 'cond--on' : ''}`} style={{ width: 164 }} onClick={() => bodyRef.current?.focus()}>
+          <div className={`cond ${lenOk ? 'cond--on' : ''}`} onClick={() => bodyRef.current?.focus()}>
             <span className="cond__label">
               <img src={lenOk ? penBlue : penGray} alt="" width={16} height={16} />
               15자 이상 작성
             </span>
             <img src={lenOk ? checkBlue : checkGray} alt="" width={20} height={20} />
           </div>
-          <button className={`cond ${photoOk ? 'cond--on' : ''}`} style={{ width: 165 }} onClick={() => setSheet(true)}>
+          <button className={`cond ${photoOk ? 'cond--on' : ''}`} onClick={() => setSheet(true)}>
             <span className="cond__label">
               <img src={photoOk ? imageBlue : imageGray} alt="" width={16} height={16} />
               사진 업로드

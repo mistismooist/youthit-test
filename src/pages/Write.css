@@ -19,12 +19,19 @@
 .conditions__label { padding: 6px 20px 0 24px; font-size: 12px; font-weight: 500; color: var(--gray-600); }
 .conditions__row { padding: 8px 20px 12px; display: flex; gap: 7px; }
 .cond {
-  flex: 1 1 auto; height: 44px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  flex: 1 1 0; min-width: 0; height: 44px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
   background: var(--white); border: 1px solid var(--gray-200); border-radius: 8px; cursor: pointer;
 }
 .cond__label { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: var(--gray-400); white-space: nowrap; }
 .cond--on { border: 1.5px solid var(--main-500); padding: 0 15.5px; }
 .cond--on .cond__label { color: var(--main-500); }
+/* 좁은 화면(360 미만): 칩 안 여백과 체크 아이콘을 줄여 한 줄 유지 */
+@media (max-width: 359px) {
+  .cond { padding: 0 10px; gap: 4px; }
+  .cond--on { padding: 0 9.5px; }
+  .cond > img { width: 16px; height: 16px; }
+  .cond__label { gap: 4px; }
+}
 
 .editor { flex: 1; background: var(--white); padding: 16px 20px 40px; }
 .editor__toolbar { display: flex; align-items: center; gap: 16px; }

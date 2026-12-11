@@ -54,6 +54,6 @@
   --font-logo: 'Poppins', var(--font-base);
   --font-display: 'Paperlogy', var(--font-base);
 
-  --app-max: 430px;
+  --app-max: 470px; /* 반응형: 320 ~ 470, 기준 375 */
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }

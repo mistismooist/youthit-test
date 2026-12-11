@@ -17,13 +17,14 @@ p { margin: 0; }
 .app {
   position: relative;
   width: 100%;
+  min-width: 320px;
   max-width: var(--app-max);
   min-height: 100%;
   margin: 0 auto;
   background: var(--white);
   overflow-x: hidden;
 }
-@media (min-width: 431px) {
+@media (min-width: 471px) {
   .app { box-shadow: 0 0 24px rgba(0, 0, 0, 0.08); }
 }
 
