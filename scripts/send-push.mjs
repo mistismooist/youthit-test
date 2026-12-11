@@ -53,7 +53,7 @@ if (!targets.length) {
   console.log('구독자가 없어요.')
   process.exit(0)
 }
-webpush.setVapidDetails('mailto:noreply@youthit-test.invalid', VAPID_PUBLIC, targets[0].vapid_private_key)
+webpush.setVapidDetails(APP_URL.replace(/\/$/, ''), VAPID_PUBLIC, targets[0].vapid_private_key)
 
 const rows = []
 for (const t of targets) {
