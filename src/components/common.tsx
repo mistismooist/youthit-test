@@ -21,7 +21,7 @@ export function GNB({ active }: { active: 'home' | 'feed' | 'my' }) {
   const items = [
     { key: 'home', label: '홈', icon: homeIcon, to: '/home' },
     { key: 'feed', label: '피드', icon: globeIcon, to: '/feed' },
-    { key: 'my', label: '마이', icon: userIcon, to: null }, // 미구현
+    { key: 'my', label: '마이', icon: userIcon, to: '/my' },
   ] as const
   return (
     <nav className="gnb">

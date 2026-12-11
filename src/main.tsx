@@ -12,6 +12,9 @@ import Write from './pages/Write'
 import Camera from './pages/Camera'
 import Upload from './pages/Upload'
 import PostDetail from './pages/PostDetail'
+import My from './pages/My'
+import Points from './pages/Points'
+import Settings from './pages/Settings'
 
 function RequireUser({ children }: { children: React.ReactElement }) {
   return getUser() ? children : <Navigate to="/login" replace />
@@ -56,6 +59,9 @@ createRoot(document.getElementById('root')!).render(
           <Route path="/camera" element={<RequireUser><Camera /></RequireUser>} />
           <Route path="/upload" element={<RequireUser><Upload /></RequireUser>} />
           <Route path="/post/:id" element={<RequireUser><PostDetail /></RequireUser>} />
+          <Route path="/my" element={<RequireUser><My /></RequireUser>} />
+          <Route path="/points" element={<RequireUser><Points /></RequireUser>} />
+          <Route path="/settings" element={<RequireUser><Settings /></RequireUser>} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </div>

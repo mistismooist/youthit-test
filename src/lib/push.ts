@@ -69,3 +69,18 @@ export async function syncPush() {
 const ASKED_KEY = 'youthit.pushAsked'
 export const pushAsked = () => localStorage.getItem(ASKED_KEY) === '1'
 export const markPushAsked = () => localStorage.setItem(ASKED_KEY, '1')
+
+/** 이 기기에 푸시 구독이 있는지 */
+export async function pushEnabled(): Promise<boolean> {
+  if (!pushSupported() || Notification.permission !== 'granted') return false
+  const reg = await navigator.serviceWorker.getRegistration()
+  return !!(await reg?.pushManager.getSubscription())
+}
+
+/** 알림 끄기: 기기 구독 해제. 서버의 구독 정보는 다음 발송 때 '만료'로 확인되어 자동 삭제됨 */
+export async function disablePush() {
+  const reg = await navigator.serviceWorker.getRegistration()
+  const sub = await reg?.pushManager.getSubscription()
+  await sub?.unsubscribe()
+  logEvent('push_toggle', { on: false })
+}

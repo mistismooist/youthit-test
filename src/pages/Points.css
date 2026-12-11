@@ -1,0 +1,19 @@
+/* Figma 3471:31946 나다움 내역 */
+.points { background: var(--white); padding-bottom: calc(24px + var(--safe-bottom)); }
+.points .topbar { border-bottom: 1px solid var(--gray-200); }
+.points__card { margin: 20px 20px 0; border-radius: 8px; background: var(--gray-50); }
+.points__avail { padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid var(--gray-100); line-height: 1.5; }
+.points__avail span { font-size: 12px; font-weight: 500; color: var(--gray-600); }
+.points__avail b { font-size: 18px; font-weight: 700; color: var(--main-500); }
+.points__expire { padding: 8px 16px; display: flex; align-items: center; justify-content: space-between; line-height: 1.5; }
+.points__expire span { font-size: 11px; font-weight: 500; color: var(--gray-400); }
+.points__expire b { font-size: 12px; font-weight: 700; color: var(--gray-600); }
+.points__chips { padding: 32px 20px 16px; }
+.points__group { border-top: 8px solid var(--gray-50); }
+.points__date { padding: 12px 20px; font-size: 14px; font-weight: 500; color: var(--gray-950); line-height: 1.5; border-bottom: 1px solid var(--gray-100); }
+.points__row { padding: 20px 20px; display: flex; flex-direction: column; gap: 12px; border-bottom: 1px solid var(--gray-100); line-height: 1.5; }
+.points__row-top { display: flex; justify-content: space-between; font-size: 14px; font-weight: 500; }
+.points__row-top span { color: var(--gray-950); }
+.points__row-top b { font-weight: 500; color: var(--main-500); }
+.points__row-kind { font-size: 12px; color: var(--gray-500); }
+.points__empty { padding: 48px 0; text-align: center; font-size: 13px; color: var(--gray-500); border-top: 8px solid var(--gray-50); }
