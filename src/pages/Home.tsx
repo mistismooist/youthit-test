@@ -8,8 +8,7 @@ import { GIFT_COST, GIFT_NAME, ROUTINE_NAME } from '../config'
 import { buildTiles, pointsFrom } from '../lib/routine'
 import bell from '../assets/home/bell.svg'
 import flame from '../assets/home/flame.svg'
-import giftBg from '../assets/home/gift-bg.jpg'
-import gift from '../assets/home/gift.png'
+import gift from '../assets/home/gift-5000.png'
 import hankkut from '../assets/home/hankkut.svg'
 import monthly from '../assets/home/monthly.svg'
 import chevronRight from '../assets/home/chevron-right.svg'
@@ -98,8 +97,6 @@ export default function Home() {
             </span>
           </div>
           <div className="gift-card__thumb">
-            <img className="gift-card__thumb-bg" src={giftBg} alt="" />
-            <div className="gift-card__thumb-dim" />
             <img className="gift-card__thumb-gift" src={gift} alt="" />
             <span className="gift-card__thumb-badge">{GIFT_COST}N</span>
           </div>
