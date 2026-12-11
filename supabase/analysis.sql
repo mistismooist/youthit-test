@@ -4,7 +4,7 @@
 
 -- ============================================================
 -- 0. 공통: 테스트 기간 (모든 쿼리 위에 붙여 쓰는 CTE)
---    with params as (select date '2026-12-15' as start_date, 7 as days)
+--    with params as (select date '2026-12-13' as start_date, 7 as days)
 -- ============================================================
 
 
@@ -13,7 +13,7 @@
 -- ============================================================
 
 -- 1-1. 참가자 × 일차 인증표 (O = 인증, 빈칸 = 미인증)
-with params as (select date '2026-12-15' as start_date, 7 as days),
+with params as (select date '2026-12-13' as start_date, 7 as days),
 p as (
   select user_id, ((created_at at time zone 'Asia/Seoul')::date - (select start_date from params) + 1) as day
   from posts
@@ -28,7 +28,7 @@ from users u left join p on p.user_id = u.id
 group by u.id, u.name order by cert_days desc, u.name;
 
 -- 1-2. 일차별 인증률 (그날 인증한 참가자 / 전체 참가자)
-with params as (select date '2026-12-15' as start_date, 7 as days),
+with params as (select date '2026-12-13' as start_date, 7 as days),
 d as (select generate_series(1, (select days from params)) as day),
 p as (select distinct user_id, ((created_at at time zone 'Asia/Seoul')::date - (select start_date from params) + 1) as day from posts)
 select d.day, count(p.user_id) as certified, (select count(*) from users) as participants,
@@ -36,7 +36,7 @@ select d.day, count(p.user_id) as certified, (select count(*) from users) as par
 from d left join p on p.day = d.day group by d.day order by d.day;
 
 -- 1-3. 완주(7일 모두 인증) 비율과 인증일수 분포
-with params as (select date '2026-12-15' as start_date, 7 as days),
+with params as (select date '2026-12-13' as start_date, 7 as days),
 c as (
   select u.id, count(distinct (p.created_at at time zone 'Asia/Seoul')::date)
     filter (where (p.created_at at time zone 'Asia/Seoul')::date between (select start_date from params) and (select start_date + days - 1 from params)) as cert_days
@@ -47,7 +47,7 @@ select cert_days, count(*) as people,
 from c group by cert_days order by cert_days desc;
 
 -- 1-4. 참가자별 최장 연속 인증일 (streak)
-with params as (select date '2026-12-15' as start_date),
+with params as (select date '2026-12-13' as start_date),
 d as (select distinct user_id, (created_at at time zone 'Asia/Seoul')::date as day from posts),
 g as (select user_id, day, day - (row_number() over (partition by user_id order by day))::int as grp from d)
 select u.name, coalesce(max(cnt), 0) as longest_streak
@@ -195,7 +195,7 @@ where pl.status = 'sent'
 group by u.name, pl.kind, pl.sent_at order by pl.sent_at;
 
 -- 4-4. 알림을 켠 사람 vs 안 켠 사람의 인증일수 비교
-with params as (select date '2026-12-15' as start_date, 7 as days),
+with params as (select date '2026-12-13' as start_date, 7 as days),
 c as (
   select u.id, exists (select 1 from push_subscriptions s where s.user_id = u.id) as push_on,
     count(distinct (p.created_at at time zone 'Asia/Seoul')::date)

@@ -7,7 +7,7 @@ export const ROUTINE_DAYS = 7
  * 테스트 시작일 (YYYY-MM-DD, 한국 시간). 이 날이 1일차.
  * null이면 시작 전: 캘린더에 오늘 표시가 없고 1~7칸이 모두 비어 있음.
  */
-export const TEST_START_DATE: string | null = null
+export const TEST_START_DATE: string | null = '2026-12-13'
 
 export const POINT_PER_POST = 10 // 인증 1회 = 10N
 export const POINT_PER_COMMENT = 1 // 댓글 1개 = 1N
