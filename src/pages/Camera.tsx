@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Stamp } from '../components/common'
 import { composePhoto, fileToDataURL, loadImage } from '../lib/photo'
-import { getDraft, saveDraft } from '../store'
+import { getDraft, logEditor, saveDraft } from '../store'
 import './Camera.css'
 
 // Figma 3471:50708 CAMERA UI — 타임스탬프 카메라 (브라우저 카메라 사용)
@@ -38,7 +38,10 @@ export default function Camera() {
         }
         setError(false)
       } catch {
-        if (!cancelled) setError(true)
+        if (!cancelled) {
+          setError(true)
+          logEditor('camera_error')
+        }
       }
     }
     start()
@@ -51,6 +54,7 @@ export default function Camera() {
   const finish = (image: string) => {
     streamRef.current?.getTracks().forEach((t) => t.stop())
     saveDraft({ ...getDraft(), image, source: 'camera', takenAt: Date.now() })
+    logEditor('camera_capture')
     nav(-1)
   }
 

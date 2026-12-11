@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { routineDay } from '../lib/routine'
 import { BottomSheet, Toast, TopBar } from '../components/common'
-import { createPost, logEvent, clearDraft, editorDate, getDraft, getUser, mdPrefix, saveDraft, setPicked, type Draft } from '../store'
+import { createPost, logEditor, clearDraft, editorDate, getDraft, getUser, mdPrefix, saveDraft, setPicked, type Draft } from '../store'
 import { fileToDataURL, readTakenAt } from '../lib/photo'
 import checkbox from '../assets/write/checkbox.svg'
 import circleQuestion from '../assets/write/circle-question.svg'
@@ -33,7 +33,13 @@ const MIN_LEN = 15
 export default function Write() {
   const nav = useNavigate()
   const user = getUser()!
-  const [draft, setDraft] = useState<Draft>(getDraft)
+  const [draft, setDraft] = useState<Draft>(() => {
+    const d = getDraft()
+    if (d.sid) return d
+    const fresh = { ...d, sid: crypto.randomUUID(), startedAt: Date.now(), once: [] }
+    saveDraft(fresh)
+    return fresh
+  })
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const [sheet, setSheet] = useState(false)
@@ -42,8 +48,14 @@ export default function Write() {
   const bodyRef = useRef<HTMLTextAreaElement>(null)
 
   useEffect(() => {
-    saveDraft(draft)
+    // 다른 화면(카메라·업로드)에서 once 목록이 바뀌었을 수 있어 최신값과 합쳐 저장
+    const cur = getDraft()
+    saveDraft({ ...draft, once: Array.from(new Set([...cur.once, ...draft.once])) })
   }, [draft])
+  useEffect(() => {
+    logEditor('editor_open', {}, true)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   useEffect(() => {
     const el = bodyRef.current
     if (el) {
@@ -56,32 +68,46 @@ export default function Write() {
   const lenOk = draft.body.trim().length >= MIN_LEN
   const photoOk = !!draft.image
   const canSubmit = lenOk && photoOk
+  useEffect(() => {
+    if (lenOk) logEditor('editor_body_ok', { length: draft.body.trim().length }, true)
+  }, [lenOk, draft.body])
+  useEffect(() => {
+    if (photoOk) logEditor('editor_photo_ok', { source: draft.source }, true)
+  }, [photoOk, draft.source])
+  const openSheet = (from: string) => {
+    logEditor('photo_sheet_open', { from })
+    setSheet(true)
+  }
   const day = routineDay(Date.now())
   const defaultTitle = () => `${mdPrefix()} ${user.name}${day ? ` ${day}일차` : ''}`
 
   const onTitleFocus = () => {
     // Figma 주석: 제목 placeholder 활성화 시 날짜 자동 입력 (키패드로 수정 가능)
     // 작성을 시작하면 인증 방법을 접어 입력 공간을 확보 (Figma 54614 상태)
+    logEditor('editor_title_focus', {}, true)
     update({ title: draft.title || defaultTitle() + ' ', methodOpen: false })
   }
 
   const back = () => {
+    logEditor('editor_exit', { body_length: draft.body.trim().length, has_photo: photoOk })
     clearDraft()
     nav(-1)
   }
 
   const submit = async () => {
     if (!canSubmit || busy) return
+    logEditor('editor_submit')
     setBusy(true)
     setErr('')
     const title = draft.title.trim() || defaultTitle()
     try {
       const id = await createPost({ title, body: draft.body.trim(), image: draft.image!, source: draft.source ?? 'camera', takenAt: draft.takenAt })
-      logEvent('post_created', { post_id: id, source: draft.source, body_length: draft.body.trim().length })
+      logEditor('post_created', { post_id: id, source: draft.source, body_length: draft.body.trim().length })
       clearDraft()
       nav(`/post/${id}?done=1`, { replace: true })
     } catch (e) {
       console.error(e)
+      logEditor('editor_submit_fail', { message: String((e as Error)?.message ?? e) })
       setErr('업로드에 실패했어요. 다시 시도해주세요.')
       setBusy(false)
     }
@@ -93,7 +119,7 @@ export default function Write() {
     if (!file) return
     const [src, time] = await Promise.all([fileToDataURL(file), readTakenAt(file)])
     setPicked({ src, time })
-    logEvent('album_pick', { has_time: time != null })
+    logEditor('album_pick', { has_time: time != null })
     setSheet(false)
     nav('/upload')
   }
@@ -135,7 +161,7 @@ export default function Write() {
 
       <div className="write__method">
         <div className="method">
-          <button className="method__head" onClick={() => update({ methodOpen: !draft.methodOpen })} aria-expanded={draft.methodOpen}>
+          <button className="method__head" onClick={() => { logEditor('method_toggle', { open: !draft.methodOpen }); update({ methodOpen: !draft.methodOpen }) }} aria-expanded={draft.methodOpen}>
             <span className="method__title">
               <img src={circleQuestion} alt="" width={16} height={16} />
               인증 방법
@@ -171,7 +197,7 @@ export default function Write() {
             </span>
             <img src={lenOk ? checkBlue : checkGray} alt="" width={20} height={20} />
           </div>
-          <button className={`cond ${photoOk ? 'cond--on' : ''}`} onClick={() => setSheet(true)}>
+          <button className={`cond ${photoOk ? 'cond--on' : ''}`} onClick={() => openSheet('condition')}>
             <span className="cond__label">
               <img src={photoOk ? imageBlue : imageGray} alt="" width={16} height={16} />
               사진 업로드
@@ -189,7 +215,7 @@ export default function Write() {
           <img src={italic} alt="" />
           <span className="editor__color" />
           <img src={alignLeft} alt="" />
-          <button aria-label="사진 추가" onClick={() => setSheet(true)}>
+          <button aria-label="사진 추가" onClick={() => openSheet('toolbar')}>
             <img src={imageIcon} alt="" />
           </button>
           <img src={paperclip} alt="" />
@@ -209,11 +235,11 @@ export default function Write() {
             rows={3}
             value={draft.body}
             onFocus={() => draft.methodOpen && update({ methodOpen: false })}
-            onChange={(e) => update({ body: e.target.value })}
+            onChange={(e) => { logEditor('editor_body_start', {}, true); update({ body: e.target.value }) }}
             placeholder="내용을 입력하세요. "
           />
           {draft.image && (
-            <button className="editor__photo" onClick={() => setSheet(true)} aria-label="사진 변경">
+            <button className="editor__photo" onClick={() => openSheet('photo')} aria-label="사진 변경">
               <img src={draft.image} alt="인증 사진" />
             </button>
           )}
@@ -225,12 +251,12 @@ export default function Write() {
       {sheet && (
         <BottomSheet onClose={() => setSheet(false)}>
           <div className="photo-sheet">
-            <button className="photo-sheet__item photo-sheet__item--border" onClick={() => nav('/camera')}>
+            <button className="photo-sheet__item photo-sheet__item--border" onClick={() => { logEditor('photo_choose', { method: 'camera' }); nav('/camera') }}>
               <img src={camera} alt="" width={24} height={24} />
               <span>직접 촬영(타임 스탬프)</span>
               <img src={chevronRight} alt="" width={20} height={20} />
             </button>
-            <button className="photo-sheet__item" onClick={() => fileRef.current?.click()}>
+            <button className="photo-sheet__item" onClick={() => { logEditor('photo_choose', { method: 'album' }); fileRef.current?.click() }}>
               <img src={imageDark} alt="" width={24} height={24} />
               <span>앨범에서 사진 선택</span>
               <img src={chevronRight} alt="" width={20} height={20} />

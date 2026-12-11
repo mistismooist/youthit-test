@@ -1,0 +1,33 @@
+name: Reminder push
+
+on:
+  schedule:
+    - cron: '0 10 * * *' # 19:00 KST 보상 리마인더
+    - cron: '0 13 * * *' # 22:00 KST 마감 알림
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: 'reward(19시 문구) / deadline(22시 문구) / test(구독자 전원에게 테스트 알림)'
+        required: true
+        default: test
+        type: choice
+        options: [test, reward, deadline]
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Send
+        env:
+          PUSH_SECRET: ${{ secrets.PUSH_SECRET }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then SLOT="${{ inputs.slot }}";
+          elif [ "${{ github.event.schedule }}" = "0 13 * * *" ]; then SLOT=deadline;
+          else SLOT=reward; fi
+          node scripts/send-push.mjs "$SLOT"

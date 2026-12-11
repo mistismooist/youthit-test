@@ -1,9 +1,8 @@
-<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="66" height="66" viewBox="0 0 66 66" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g id="Frame 1757144243">
-<circle id="Ellipse 12" cx="16.5" cy="16.5" r="16.5" fill="white" fill-opacity="0.2"/>
-<circle id="Ellipse 14" cx="16.5" cy="49.5" r="16.5" fill="white" fill-opacity="0.4"/>
-<circle id="Ellipse 13" cx="49.5" cy="16.5" r="16.5" fill="white" fill-opacity="0.4"/>
-<circle id="Ellipse 15" cx="49.5" cy="49.5" r="16.5" fill="white" fill-opacity="0.2"/>
-<path id="Exclude" d="M33 16.5C33 25.6127 40.3873 33 49.5 33C40.3873 33 33 40.3873 33 49.5C33 40.3873 25.6127 33 16.5 33C25.6127 33 33 25.6127 33 16.5Z" fill="#DEFF88"/>
-</g>
+<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="48" height="48" fill="#0055FF"/>
+<circle cx="17.4008" cy="17.3998" r="6.6" fill="white" fill-opacity="0.2"/>
+<circle cx="17.4008" cy="30.6" r="6.6" fill="white" fill-opacity="0.4"/>
+<circle cx="30.6" cy="17.3998" r="6.6" fill="white" fill-opacity="0.4"/>
+<circle cx="30.6" cy="30.6" r="6.6" fill="white" fill-opacity="0.2"/>
+<path d="M24.0004 17.3994C24.0004 21.0445 26.9553 23.9994 30.6004 23.9994C26.9553 23.9994 24.0004 26.9543 24.0004 30.5994C24.0004 26.9543 21.0455 23.9994 17.4004 23.9994C21.0455 23.9994 24.0004 21.0445 24.0004 17.3994Z" fill="#DEFF88"/>
 </svg>

@@ -139,3 +139,14 @@ p { margin: 0; }
 .detail--loading, .feed__empty-desc { color: var(--gray-500); }
 .detail--loading { display: flex; align-items: center; justify-content: center; min-height: 60vh; font-size: 14px; }
 .feed__retry { margin-top: 12px; }
+
+/* 알림 동의 바텀시트 (이름 입력 시트와 같은 타이포) */
+.push-sheet { padding: 0 20px 12px; }
+.push-sheet__title { font-size: 18px; font-weight: 500; color: var(--gray-950); }
+.push-sheet__desc { margin-top: 4px; font-size: 13px; color: var(--gray-500); line-height: 1.5; }
+.push-sheet__steps { margin-top: 16px; padding: 16px 16px 16px 36px; background: var(--gray-100); border-radius: var(--rounded-md); font-size: 14px; color: var(--gray-950); line-height: 1.8; list-style: decimal; }
+.push-sheet__steps img { display: inline-block; vertical-align: -2px; }
+.push-sheet__steps b { font-weight: 700; }
+.push-sheet__cta { padding-top: 20px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.push-sheet__cta .cta { width: 100%; }
+.push-sheet__later { padding: 12px; font-size: 14px; color: var(--gray-500); }

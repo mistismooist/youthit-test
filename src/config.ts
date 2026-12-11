@@ -18,3 +18,6 @@ export const GIFT_COST = 70 // 필요한 나다움 포인트
 // Supabase (publishable key는 공개용 키라 코드에 들어가도 됩니다)
 export const SUPABASE_URL = 'https://cnymqbhyrhhfigduxwnw.supabase.co'
 export const SUPABASE_KEY = 'sb_publishable_6QDvWAT00KvNlLp16R55Mg_rTl-ajEx'
+
+// 웹 푸시 공개 키 (VAPID public key, 공개용)
+export const VAPID_PUBLIC_KEY = 'BGZhmwwtx_aP_IzWequ9KBs3EuPnQq1iZFOkuMfu9YRF9ikCmFw-uhv41yacj5TI_wUsvLL6pyySVmGuJeCsRxE'

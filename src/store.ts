@@ -29,8 +29,16 @@ export function getUser(): User | null {
 }
 
 export async function createUser(name: string): Promise<User> {
-  const { data, error } = await supabase.from('users').insert({ name: name.trim() }).select('id, name, created_at').single()
-  if (error) throw error
+  // 같은 이름의 참가자가 이미 있으면 그 기록을 이어서 씀
+  // (아이폰은 홈 화면에 추가한 앱이 사파리와 저장 공간이 달라 다시 이름을 입력하게 됨)
+  const found = await supabase.from('users').select('id, name, created_at').eq('name', name.trim()).order('created_at').limit(1)
+  if (found.error) throw found.error
+  let data = found.data?.[0]
+  if (!data) {
+    const ins = await supabase.from('users').insert({ name: name.trim() }).select('id, name, created_at').single()
+    if (ins.error) throw ins.error
+    data = ins.data
+  }
   const user = { id: data.id, name: data.name, createdAt: Date.parse(data.created_at) }
   localStorage.setItem(USER_KEY, JSON.stringify(user))
   return user
@@ -131,6 +139,17 @@ export function logEvent(name: string, props: Record<string, unknown> = {}) {
     .then(({ error }) => error && console.warn('event log failed', error.message))
 }
 
+/** 에디터 단계 기록: 세션 id와 작성 시작 후 경과 시간(ms)을 붙여 남김. once=true면 세션당 1회. */
+export function logEditor(name: string, props: Record<string, unknown> = {}, once = false) {
+  const d = getDraft()
+  if (!d.sid) return
+  if (once) {
+    if (d.once.includes(name)) return
+    saveDraft({ ...d, once: [...d.once, name] })
+  }
+  logEvent(name, { sid: d.sid, elapsed_ms: d.startedAt ? Date.now() - d.startedAt : null, ...props })
+}
+
 /* ---------- in-progress draft (editor ↔ camera ↔ upload) ---------- */
 export type Draft = {
   title: string
@@ -139,9 +158,12 @@ export type Draft = {
   methodOpen: boolean
   source: PhotoSource | null
   takenAt: number | null
+  sid: string | null // 에디터 세션 id (작성 시작 ~ 완료/이탈)
+  startedAt: number | null
+  once: string[] // 세션당 1회만 기록한 이벤트
 }
 const DRAFT_KEY = 'youthit.draft'
-export const emptyDraft: Draft = { title: '', body: '', image: null, methodOpen: true, source: null, takenAt: null }
+export const emptyDraft: Draft = { title: '', body: '', image: null, methodOpen: true, source: null, takenAt: null, sid: null, startedAt: null, once: [] }
 
 export function getDraft(): Draft {
   try {

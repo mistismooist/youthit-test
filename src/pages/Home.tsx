@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom'
 import { GNB } from '../components/common'
 import TmiIllust from '../components/TmiIllust'
+import PushPrompt from '../components/PushPrompt'
 import { fetchPosts, getUser } from '../store'
 import { useLoad } from '../lib/useLoad'
 import { GIFT_COST, GIFT_NAME, ROUTINE_NAME } from '../config'
@@ -175,6 +176,7 @@ export default function Home() {
         </div>
       </main>
       <GNB active="home" />
+      <PushPrompt />
     </div>
   )
 }

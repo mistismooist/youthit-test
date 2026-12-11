@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { HashRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import './styles/global.css'
 import { getUser, logEvent, resetAll } from './store'
+import { registerSW, syncPush } from './lib/push'
 import Splash from './pages/Splash'
 import Login from './pages/Login'
 import Home from './pages/Home'
@@ -33,6 +34,9 @@ function ScrollTop() {
   }, [pathname])
   return null
 }
+
+registerSW()
+syncPush()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
