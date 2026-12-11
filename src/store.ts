@@ -89,10 +89,10 @@ export function clearDraft() {
 
 /* picked album photo waiting on the upload screen */
 const PICK_KEY = 'youthit.pick'
-export function setPicked(v: { src: string; time: number }) {
+export function setPicked(v: { src: string; time: number | null }) {
   sessionStorage.setItem(PICK_KEY, JSON.stringify(v))
 }
-export function getPicked(): { src: string; time: number } | null {
+export function getPicked(): { src: string; time: number | null } | null {
   const raw = sessionStorage.getItem(PICK_KEY)
   return raw ? JSON.parse(raw) : null
 }

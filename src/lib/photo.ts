@@ -1,4 +1,5 @@
 import stampMark from '../assets/write/stamp-mark.svg'
+import exifr from 'exifr'
 import { stampLines } from '../store'
 
 // Certification photos are framed 335 × 393 in the design.
@@ -74,4 +75,19 @@ async function drawStamp(ctx: CanvasRenderingContext2D, w: number, h: number, t:
   ctx.fillText(l1, left, line1Y)
   ctx.fillText(l2, left, line2Y)
   ctx.restore()
+}
+
+/**
+ * 사진 속 메타데이터(EXIF)의 촬영 시각. 없으면 null.
+ * DateTimeOriginal → CreateDate 순으로 확인 (JPEG, HEIC, PNG, WebP).
+ */
+export async function readTakenAt(file: File): Promise<number | null> {
+  try {
+    const tags = await exifr.parse(file, { pick: ['DateTimeOriginal', 'CreateDate'] })
+    const d: unknown = tags?.DateTimeOriginal ?? tags?.CreateDate
+    if (d instanceof Date && !isNaN(d.getTime())) return d.getTime()
+    return null
+  } catch {
+    return null
+  }
 }

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { BottomSheet, TopBar } from '../components/common'
 import { addPost, clearDraft, editorDate, getDraft, getUser, mdPrefix, saveDraft, setPicked, type Draft } from '../store'
-import { fileToDataURL } from '../lib/photo'
+import { fileToDataURL, readTakenAt } from '../lib/photo'
 import checkbox from '../assets/write/checkbox.svg'
 import circleQuestion from '../assets/write/circle-question.svg'
 import chevronUp from '../assets/write/chevron-up.svg'
@@ -76,8 +76,8 @@ export default function Write() {
     const file = e.target.files?.[0]
     e.target.value = ''
     if (!file) return
-    const src = await fileToDataURL(file)
-    setPicked({ src, time: file.lastModified || Date.now() })
+    const [src, time] = await Promise.all([fileToDataURL(file), readTakenAt(file)])
+    setPicked({ src, time })
     setSheet(false)
     nav('/upload')
   }
