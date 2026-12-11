@@ -3,14 +3,14 @@
 // 환경변수: PUSH_SECRET (GitHub Secrets)
 import fs from 'node:fs'
 import crypto from 'node:crypto'
-import webpush from 'web-push'
+import * as webpush from 'web-push'
 
 const slot = process.argv[2] || 'reward'
 const cfg = fs.readFileSync(new URL('../src/config.ts', import.meta.url), 'utf8')
 const read = (k) => {
   const m = cfg.match(new RegExp(`export const ${k}(?::[^=]+)? = (.+)`))
   if (!m) throw new Error('config missing ' + k)
-  return eval(m[1].replace(/\/\/.*$/, '').trim())
+  return eval(m[1].replace(/\s+\/\/.*$/, '').trim())
 }
 const URL_ = read('SUPABASE_URL'), KEY = read('SUPABASE_KEY'), VAPID_PUBLIC = read('VAPID_PUBLIC_KEY')
 const START = read('TEST_START_DATE'), DAYS = read('ROUTINE_DAYS'), ROUTINE = read('ROUTINE_NAME')
