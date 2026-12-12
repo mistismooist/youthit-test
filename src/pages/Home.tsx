@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom'
 import { GNB } from '../components/common'
-import TmiIllust from '../components/TmiIllust'
 import PushPrompt from '../components/PushPrompt'
+import { notReady } from '../components/NotReady'
 import { fetchPosts, getUser } from '../store'
 import { useLoad } from '../lib/useLoad'
 import { GIFT_COST, GIFT_NAME, ROUTINE_NAME } from '../config'
@@ -10,16 +10,10 @@ import bell from '../assets/home/bell.svg'
 import flame from '../assets/home/flame.svg'
 import gift from '../assets/home/gift-5000.png'
 import hankkut from '../assets/home/hankkut.svg'
-import monthly from '../assets/home/monthly.svg'
 import chevronRight from '../assets/home/chevron-right.svg'
 import prog1 from '../assets/home/prog1.jpg'
 import prog2 from '../assets/home/prog2.jpg'
 import prog3 from '../assets/home/prog3.jpg'
-import image42 from '../assets/home/image42.jpg'
-import store from '../assets/home/store.svg'
-import pushpin from '../assets/home/pushpin.svg'
-import youthVoice from '../assets/home/youthvoice.png'
-import kakaoTfi from '../assets/home/kakao-tfi.svg'
 import './Home.css'
 
 // Figma 3471:54279 (홈)
@@ -38,7 +32,7 @@ export default function Home() {
     <div className="home screen">
       <header className="home__top">
         <span className="home__logo">Youth-it</span>
-        <button aria-label="알림">
+        <button aria-label="알림" onClick={() => notReady('home_bell')}>
           <img src={bell} alt="" width={24} height={24} />
         </button>
       </header>
@@ -117,7 +111,7 @@ export default function Home() {
                 <span className="chip chip--square">쉬운 루틴</span>
               </div>
               <p className="program-banner__title">한끗루틴</p>
-              <span className="program-banner__more">
+              <span className="program-banner__more" role="button" onClick={() => notReady('program_review')}>
                 후기 보러가기 <img src={chevronRight} alt="" width={16} height={16} />
               </span>
             </div>
@@ -125,51 +119,6 @@ export default function Home() {
             <ProgramList title="모집 완료된 프로그램이에요" items={[[prog3, '매일 하늘 찍기'], [prog1, '15일간 매일 2Km 러닝하기']]} />
           </section>
 
-          <InfoBar icon={store} text={<>나다움 포인트로<br />선물을 교환하고 싶다면?</>} button="스토어 가기" />
-
-          <section className="program">
-            <div className="program-banner">
-              <TmiIllust style={{ right: 16, top: 50 }} />
-              <div className="program-banner__chips">
-                <span className="chip">나다움 찾기</span>
-                <span className="chip">창작비 지원</span>
-              </div>
-              <p className="program-banner__title">TMI 프로젝트</p>
-              <span className="program-banner__more">
-                후기 보러가기 <img src={chevronRight} alt="" width={16} height={16} />
-              </span>
-            </div>
-            <ProgramItem img={image42} title="15일간 매일 2Km 러닝하기" tall />
-          </section>
-
-          <section className="program">
-            <div className="program-banner">
-              <img className="program-banner__illust" src={monthly} alt="" style={{ right: 27, top: 44, width: 88, height: 88 }} />
-              <div className="program-banner__chips">
-                <span className="chip">학교밖선배</span>
-                <span className="chip">오프라인모임</span>
-              </div>
-              <p className="program-banner__title">월간소모임</p>
-              <span className="program-banner__more">
-                후기 보러가기 <img src={chevronRight} alt="" width={16} height={16} />
-              </span>
-            </div>
-            <ProgramItem img={image42} title="15일간 매일 2Km 러닝하기" tall />
-          </section>
-
-          <InfoBar icon={pushpin} text="유스-잇이 궁금하다면?" button="공지 확인하기" />
-
-          <footer className="home__footer">
-            <div className="home__voice">
-              <img src={youthVoice} alt="" />
-            </div>
-            <img src={kakaoTfi} alt="kakao | TECH FOR IMPACT" width={195.6} height={12} />
-            <p>
-              본 서비스는 카카오임팩트 재단의 지원과 테크포임팩트
-              <br />
-              커뮤니티의 기여로 개발되었습니다.
-            </p>
-          </footer>
         </div>
       </main>
       <GNB active="home" />
@@ -189,28 +138,16 @@ function ProgramList({ title, items }: { title: string; items: [string, string][
   )
 }
 
-function ProgramItem({ img, title, tall }: { img: string; title: string; tall?: boolean }) {
+function ProgramItem({ img, title }: { img: string; title: string }) {
   return (
-    <div className="program-item">
+    <div className="program-item" role="button" onClick={() => notReady('program_item')}>
       <div className="program-item__thumb">
-        <img src={img} alt="" className={tall ? 'program-item__img--tall' : ''} />
+        <img src={img} alt="" />
       </div>
       <div className="program-item__text">
         <p className="program-item__title">{title}</p>
         <p className="program-item__date">2025.12.31까지</p>
       </div>
     </div>
-  )
-}
-
-function InfoBar({ icon, text, button }: { icon: string; text: React.ReactNode; button: string }) {
-  return (
-    <section className="info-bar">
-      <div className="info-bar__left">
-        <img src={icon} alt="" width={36} height={36} />
-        <p>{text}</p>
-      </div>
-      <button className="btn-sm btn-sm--navy">{button}</button>
-    </section>
   )
 }

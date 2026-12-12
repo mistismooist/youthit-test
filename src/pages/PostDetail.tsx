@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useLoad } from '../lib/useLoad'
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Toast } from '../components/common'
+import { notReady } from '../components/NotReady'
 import { detailDate, fetchPost, getUser, logEvent, setReaction } from '../store'
 import chevronLeft from '../assets/write/chevron-left.svg'
 import ellipsis from '../assets/post/ellipsis-vertical.svg'
@@ -65,7 +66,7 @@ export default function PostDetail() {
         <button className="topbar__icon" aria-label="뒤로" onClick={() => nav(-1)}>
           <img src={chevronLeft} alt="" width={24} height={24} />
         </button>
-        <button className="topbar__icon" aria-label="더보기">
+        <button className="topbar__icon" aria-label="더보기" onClick={() => notReady('post_more')}>
           <img src={ellipsis} alt="" width={24} height={24} />
         </button>
       </header>
@@ -135,9 +136,9 @@ export default function PostDetail() {
             <span>{user.name}</span>
           </div>
           <div className="replyfield">
-            <textarea rows={2} placeholder="응원하는 댓글을 남기고 20N을 받아보세요 :)" />
+            <textarea rows={2} readOnly onClick={() => notReady('comment')} placeholder="응원하는 댓글을 남기고 20N을 받아보세요 :)" />
             <div className="replyfield__foot">
-              <button className="replyfield__btn">등록</button>
+              <button className="replyfield__btn" onClick={() => notReady('comment')}>등록</button>
             </div>
           </div>
         </div>

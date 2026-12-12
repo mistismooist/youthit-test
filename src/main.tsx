@@ -15,6 +15,7 @@ import PostDetail from './pages/PostDetail'
 import My from './pages/My'
 import Points from './pages/Points'
 import Settings from './pages/Settings'
+import NotReadyModal from './components/NotReady'
 
 function RequireUser({ children }: { children: React.ReactElement }) {
   return getUser() ? children : <Navigate to="/login" replace />
@@ -65,6 +66,7 @@ createRoot(document.getElementById('root')!).render(
           <Route path="/settings" element={<RequireUser><Settings /></RequireUser>} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
+        <NotReadyModal />
       </div>
     </HashRouter>
   </StrictMode>,

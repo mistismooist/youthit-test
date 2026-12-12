@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { BottomSheet, GNB } from '../components/common'
+import { notReady } from '../components/NotReady'
 import { PROGRAM_NAME } from '../config'
 import { dayKey, currentStreak, pointsFrom, postsByDay } from '../lib/routine'
 import { useLoad } from '../lib/useLoad'
@@ -45,7 +46,7 @@ export default function My() {
         </div>
         <div className="my__name">
           <p>{me.name}</p>
-          <button className="my__edit" type="button">
+          <button className="my__edit" type="button" onClick={() => notReady('profile_edit')}>
             프로필 편집
           </button>
         </div>

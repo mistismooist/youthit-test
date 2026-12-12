@@ -150,3 +150,17 @@ p { margin: 0; }
 .push-sheet__cta { padding-top: 20px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .push-sheet__cta .cta { width: 100%; }
 .push-sheet__later { padding: 12px; font-size: 14px; color: var(--gray-500); }
+
+/* 테스트 범위 밖 기능 안내 모달 */
+.modal-dim {
+  position: fixed; inset: 0; z-index: 70; background: rgba(0, 0, 0, 0.4);
+  animation: fade-in 0.2s ease-out;
+}
+.modal {
+  position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 71;
+  width: calc(min(100vw, var(--app-max)) - 48px);
+  background: var(--white); border-radius: 20px; padding: 28px 20px 20px;
+  text-align: center; animation: fade-in 0.2s ease-out;
+}
+.modal__title { font-size: 17px; font-weight: 700; line-height: 1.4; word-break: keep-all; }
+.modal__desc { margin: 8px 0 24px; font-size: 14px; color: var(--gray-500); line-height: 1.5; word-break: keep-all; }

@@ -2,6 +2,7 @@ import { POINT_PER_POST, ROUTINE_NAME } from '../config'
 import { pointsFrom } from '../lib/routine'
 import { useNavigate } from 'react-router-dom'
 import { GNB } from '../components/common'
+import { notReady } from '../components/NotReady'
 import { fetchPosts, getUser, mdPrefix, relTime, type Post } from '../store'
 import { useLoad } from '../lib/useLoad'
 import search from '../assets/feed/search.svg'
@@ -65,15 +66,15 @@ export default function Feed() {
     <div className="feed screen">
       <header className="feed__head">
         <div className="feed__search-row">
-          <div className="feed__search">
+          <div className="feed__search" role="button" onClick={() => notReady('feed_search')}>
             <span>관심있는 키워드를 검색해보세요.</span>
             <img src={search} alt="" width={24} height={24} />
           </div>
-          <button className="feed__filter" aria-label="필터">
+          <button className="feed__filter" aria-label="필터" onClick={() => notReady('feed_filter')}>
             <img src={listFilter} alt="" width={24} height={24} />
           </button>
         </div>
-        <label className="feed__check">
+        <label className="feed__check" onClick={() => notReady('feed_my_only')}>
           <img src={checkbox} alt="" width={16} height={16} />
           <span>내가 참여중인 프로그램만 보기</span>
         </label>
