@@ -60,14 +60,14 @@ function message(t) {
   return { title: ROUTINE, body: remain <= 0 ? `+${PER}N 받으면 ${GIFT} 달성!` : `+${PER}N 받고 ${GIFT.replace(/ .*/, '')}까지 ${remain}N!` }
 }
 
-// 오늘 같은 알림을 이미 보냈으면 다시 보내지 않는다 (Supabase 예약과 GitHub 예약이 둘 다 실행될 때 대비)
+// 2시간 안에 같은 알림을 이미 보냈으면 다시 보내지 않는다 (Supabase 예약과 GitHub 예약이 둘 다 실행될 때 대비)
 if (slot !== 'test') {
   const sent = await rpc('push_sent_today', { p_secret: SECRET, p_kind: slot }).catch((e) => {
     console.log('중복 확인 함수 없음, 계속 진행:', e.message.slice(0, 80))
     return false
   })
   if (sent) {
-    console.log('오늘 이미 보낸 알림이라 건너뛰어요.')
+    console.log('방금 보낸 알림이라 건너뛰어요.')
     process.exit(0)
   }
 }

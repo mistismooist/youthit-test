@@ -29,14 +29,13 @@ select cron.unschedule(jobname) from cron.job where jobname in ('push-reward', '
 select cron.schedule('push-reward', '0 10 * * *', $$ select private.dispatch_push('reward') $$);
 select cron.schedule('push-deadline', '0 13 * * *', $$ select private.dispatch_push('deadline') $$);
 
--- 4) 같은 날 같은 알림이 두 번 가지 않게 확인하는 함수 (발송 스크립트가 사용)
+-- 4) 같은 알림이 2시간 안에 두 번 가지 않게 확인하는 함수 (발송 스크립트가 사용)
 create or replace function public.push_sent_today(p_secret text, p_kind text) returns boolean
 language plpgsql security definer set search_path = '' as $$
 begin
   if p_secret is distinct from (select value from private.settings where key = 'push_secret') then raise exception 'forbidden'; end if;
   return exists (select 1 from public.push_log
-                 where kind = p_kind and status = 'sent'
-                   and (sent_at at time zone 'Asia/Seoul')::date = (now() at time zone 'Asia/Seoul')::date);
+                 where kind = p_kind and status = 'sent' and sent_at > now() - interval '2 hours');
 end $$;
 revoke all on function public.push_sent_today from public;
 grant execute on function public.push_sent_today to anon, authenticated;
