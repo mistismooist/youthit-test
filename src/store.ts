@@ -51,6 +51,14 @@ export async function verifyUser(): Promise<boolean> {
   const { data, error } = await supabase.from('users').select('id').eq('id', u.id).maybeSingle()
   if (error) return true // 네트워크 오류면 그대로 둠
   if (!data) {
+    // 서버에서 참가자 정보가 사라졌으면(초기화 사고 등) 기기에 남은 id·이름으로 다시 등록해 기록을 이어간다.
+    const row: { id: string; name: string; created_at?: string } = { id: u.id, name: u.name }
+    if (u.createdAt) row.created_at = new Date(u.createdAt).toISOString()
+    const ins = await supabase.from('users').insert(row)
+    if (!ins.error) {
+      logEvent('user_restored')
+      return true
+    }
     localStorage.removeItem(USER_KEY)
     return false
   }
