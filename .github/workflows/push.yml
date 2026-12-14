@@ -1,6 +1,8 @@
 name: Reminder push
 
 on:
+  # 정시 실행은 Supabase pg_cron이 workflow_dispatch로 맡는다(supabase/push_cron.sql). 아래 예약은 예비용이며,
+  # 늦게 시작되면 발송 스크립트가 시간대를 확인해 건너뛴다.
   schedule:
     - cron: '0 10 * * *' # 19:00 KST 보상 리마인더
     - cron: '0 13 * * *' # 22:00 KST 마감 알림

@@ -29,6 +29,18 @@ if (slot !== 'test' && !inPeriod) {
   process.exit(0)
 }
 
+// 예약 실행이 늦게 시작되면(GitHub 예약 실행은 몇 시간씩 밀리기도 함) 엉뚱한 시간에 알림이 가지 않게 건너뛴다.
+// reward는 19:00, deadline은 22:00 (KST) 기준으로 -10분 ~ +40분 안에서만 보낸다.
+const SLOT_MIN = { reward: 19 * 60, deadline: 22 * 60 }
+if (slot in SLOT_MIN) {
+  const now = new Date(Date.now() + 9 * 3600e3)
+  const diff = now.getUTCHours() * 60 + now.getUTCMinutes() - SLOT_MIN[slot]
+  if (diff < -10 || diff > 40) {
+    console.log(`발송 시간대를 벗어나 건너뛰어요. (예정 시각과 ${diff}분 차이)`)
+    process.exit(0)
+  }
+}
+
 const rpc = async (fn, body) => {
   const r = await fetch(`${URL_}/rest/v1/rpc/${fn}`, {
     method: 'POST',
@@ -46,6 +58,18 @@ function message(t) {
   if (day === DAYS) return { title: ROUTINE, body: '오늘이 마지막 날이에요' }
   const remain = COST - (t.post_count * PER + PER)
   return { title: ROUTINE, body: remain <= 0 ? `+${PER}N 받으면 ${GIFT} 달성!` : `+${PER}N 받고 ${GIFT.replace(/ .*/, '')}까지 ${remain}N!` }
+}
+
+// 오늘 같은 알림을 이미 보냈으면 다시 보내지 않는다 (Supabase 예약과 GitHub 예약이 둘 다 실행될 때 대비)
+if (slot !== 'test') {
+  const sent = await rpc('push_sent_today', { p_secret: SECRET, p_kind: slot }).catch((e) => {
+    console.log('중복 확인 함수 없음, 계속 진행:', e.message.slice(0, 80))
+    return false
+  })
+  if (sent) {
+    console.log('오늘 이미 보낸 알림이라 건너뛰어요.')
+    process.exit(0)
+  }
 }
 
 const targets = await rpc('push_targets', { p_secret: SECRET })
